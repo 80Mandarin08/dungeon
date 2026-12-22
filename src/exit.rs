@@ -1,7 +1,7 @@
 #[derive(Clone, Copy, PartialEq)]
 pub enum Position {
     A, B, C, D, E, F, G, H, I, J, K, L, M,
-    N, O, // Новые дальние ряды
+    N, O,
 }
 
 pub fn get_door_template(pos: Position) -> &'static str {
