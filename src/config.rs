@@ -20,7 +20,7 @@ pub(crate) fn maze() -> &'static [[Block;MAP_WIDTH];MAP_HEIGHT] { MAZE.get_or_in
  let mut stack=vec![(1isize,1isize)];
  let mut seed=0xD06E_2026u32;
  m[1][1]=Block::Floor;
- // Генерируем связный лабиринт под размер 20×13.
+
  while let Some(&(x,y))=stack.last(){
   let mut opts=Vec::new();
   for (dx,dy) in [(0,2),(2,0),(0,-2),(-2,0)] {
@@ -38,7 +38,7 @@ pub(crate) fn maze() -> &'static [[Block;MAP_WIDTH];MAP_HEIGHT] { MAZE.get_or_in
    stack.push((nx,ny));
   }
  }
- // Несколько дополнительных проходов, тупики и небольшие комнаты.
+
  for y in 1..11 { for x in 1..19 {
   let h=x%2==0 && y%2==1 && m[y][x]==Block::Wall && m[y][x-1]==Block::Floor && m[y][x+1]==Block::Floor;
   let v=y%2==0 && x%2==1 && m[y][x]==Block::Wall && m[y-1][x]==Block::Floor && m[y+1][x]==Block::Floor;
@@ -46,7 +46,7 @@ pub(crate) fn maze() -> &'static [[Block;MAP_WIDTH];MAP_HEIGHT] { MAZE.get_or_in
  }}
  for y in 3..=4 { for x in 3..=6 { m[y][x]=Block::Floor; } }
  for y in 7..=9 { for x in 12..=15 { m[y][x]=Block::Floor; } }
- // Гарантированный проход к ключу и выходу.
+
  for (x,y) in [(15,9),(16,9),(17,9),(17,10),(17,11),(18,11)] {m[y][x]=Block::Floor;}
  m[1][1]=Block::Floor;
  for &(x,y) in &DOOR_POSITIONS { if x>0&&y>0&&x<19&&y<12 {m[y as usize][x as usize]=Block::Door;} }
