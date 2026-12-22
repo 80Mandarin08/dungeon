@@ -1,0 +1,10 @@
+use std::collections::HashMap;
+use std::io::{self,Write};
+use crate::config::*;
+use crate::player::Player;
+use crate::render::show;
+fn try_move(player:&mut Player,forward:isize,doors:&HashMap<(isize,isize),bool>,exit_open:bool){let (x,y)=player.cell_at(forward,0);let b=get_block(x,y);if player_can_enter(b,(x,y),doors,exit_open){player.x=x as usize;player.y=y as usize;}else if b==Block::Door{println!("ДВЕРЬ ЗАКРЫТА. НАЖМИ E, ЧТОБЫ ОТКРЫТЬ.");}else{println!("ПУТЬ ПЕРЕГОРОЖЕН.");}}
+pub(crate) fn run(){let mut player=Player::new(PLAYER_START.0 as usize,PLAYER_START.1 as usize);let mut doors=HashMap::new();let mut key_found=false;let mut exit_open=false;let mut seen=[[false;MAP_WIDTH];MAP_HEIGHT];println!("ПОДЗЕМЕЛЬЕ");println!("Задача: Найдите способ выбраться из подземелья, попутно открывая карту.");println!("W/S — движение, A/D — поворот, E — действие, Q — выйти из игры.");show(&player,&doors,key_found,exit_open,&mut seen);
+ loop{print!("\nТВОЙ ХОД > ");let _=io::stdout().flush();let mut command=String::new();if io::stdin().read_line(&mut command).unwrap_or(0)==0{break;}let cmd=command.trim().to_ascii_uppercase();match cmd.as_str(){"Q"=>{println!("Выход из игры.");break;},"A"=>player.turn_left(),"D"=>player.turn_right(),"W"=>try_move(&mut player,1,&doors,exit_open),"S"=>try_move(&mut player,-1,&doors,exit_open),"E"=>{let p=player.cell_at(1,0);match get_block(p.0,p.1){Block::Door=>{let open=*doors.get(&p).unwrap_or(&false);doors.insert(p,!open);println!("{}",if open{"ДВЕРЬ ЗАКРЫТА."}else{"ДВЕРЬ ОТКРЫТА."});},Block::Key if !key_found=>{key_found=true;println!("ТЫ НАШЁЛ КЛЮЧ!");},Block::Key=>println!("КЛЮЧ УЖЕ У ТЕБЯ."),Block::Exit if key_found=>{exit_open=true;println!("ВЫХОД ОТКРЫТ!");},Block::Exit=>println!("ДВЕРЬ ЗАПЕРТА. НАЙДИ КЛЮЧ."),_=>println!("ЗДЕСЬ НЕТ НИЧЕГО ДЛЯ ВЗАИМОДЕЙСТВИЯ.")}},_=>println!("НЕИЗВЕСТНАЯ КОМАНДА.")}
+ show(&player,&doors,key_found,exit_open,&mut seen);if (player.x as isize,player.y as isize)==EXIT_POS&&exit_open{println!("\nТЫ ВЫБРАЛСЯ ИЗ ПОДЗЕМЕЛЬЯ. ПОБЕДА!");break;}}
+}
