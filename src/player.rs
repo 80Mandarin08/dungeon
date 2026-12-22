@@ -1,4 +1,3 @@
-// ===== 3. ИГРОК И НАПРАВЛЕНИЯ =====
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) enum Direction { North, East, South, West }
 
